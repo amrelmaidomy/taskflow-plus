@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="hero-card" style="margin-bottom:18px;">
+  <div class="badge accent">Activity Feed</div>
+  <h1 class="hero-title" style="font-size:2.2rem;">Track every important action in your workspace.</h1>
+  <p class="hero-subtitle">This page shows task creation, updates, deletions, and completion activity in a clean timeline-like layout.</p>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <div>
+      <h2 class="section-title">Activity Log</h2>
+      <div class="section-subtitle">A running history of important changes.</div>
+    </div>
+  </div>
+  <div class="log-list">
+    {% for log in logs %}
+      <div class="log-item">
+        <strong>{{ log.action }}</strong>
+        <div class="muted small" style="margin-top:4px;">{{ log.created_at|dt }} • {{ log.actor.username }}</div>
+      </div>
+    {% else %}
+      <p class="muted">No activity yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width:980px; margin:0 auto;">
+  <div class="card-head">
+    <div>
+      <h2 class="section-title" style="font-size:1.5rem;">Edit Task</h2>
+      <div class="section-subtitle">Update task details, priority, tags, subtasks, and attachments.</div>
+    </div>
+  </div>
+  <form method="POST" enctype="multipart/form-data" style="display:grid; gap:14px;">
+    <div>
+      <label>Title</label>
+      <input type="text" name="title" value="{{ task.title }}" required>
+    </div>
+
+    <div>
+      <label>Description</label>
+      <textarea name="description">{{ task.description }}</textarea>
+    </div>
+
+    <div class="filters-grid" style="grid-template-columns: 1fr 1fr;">
+      <div>
+        <label>Category</label>
+        <input type="text" name="category" value="{{ task.category }}">
+      </div>
+      <div>
+        <label>Priority</label>
+        <select name="priority">
+          <option value="high" {% if task.priority == 'high' %}selected{% endif %}>High</option>
+          <option value="medium" {% if task.priority == 'medium' %}selected{% endif %}>Medium</option>
+          <option value="low" {% if task.priority == 'low' %}selected{% endif %}>Low</option>
+        </select>
+      </div>
+      <div>
+        <label>Due Date</label>
+        <input type="date" name="due_date" value="{{ task.due_date.isoformat() if task.due_date else '' }}">
+      </div>
+      <div>
+        <label>Reminder</label>
+        <input type="datetime-local" name="reminder_at" value="{{ task.reminder_at.strftime('%Y-%m-%dT%H:%M') if task.reminder_at else '' }}">
+      </div>
+    </div>
+
+    <div>
+      <label>Tags</label>
+      <input type="text" name="tags" value="{{ task.tags|map(attribute='name')|join(', ') }}">
+    </div>
+
+    <div>
+      <label>Subtasks (editing will replace current subtasks)</label>
+      <textarea name="subtasks">{% for sub in task.subtasks %}{{ sub.title }}
+{% endfor %}</textarea>
+    </div>
+
+    <div>
+      <label>Add / Replace Attachment</label>
+      <input type="file" name="attachment">
+    </div>
+
+    <div class="actions" style="margin-top:4px;">
+      <button type="submit">Save Changes</button>
+      <a class="btn btn-soft" href="{{ url_for('dashboard') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

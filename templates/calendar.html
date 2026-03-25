@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="hero-card" style="margin-bottom:18px;">
+  <div class="badge accent">Calendar Overview</div>
+  <h1 class="hero-title" style="font-size:2.2rem;">See your deadlines in a calmer, clearer layout.</h1>
+  <p class="hero-subtitle">Tasks are grouped by due date so you can spot busy days quickly and plan ahead without scrolling through long lists.</p>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <div>
+      <h2 class="section-title">Calendar View</h2>
+      <div class="section-subtitle">Simple due-date board grouped by day.</div>
+    </div>
+  </div>
+  {% set grouped = {} %}
+  {% for event in events %}
+    {% if grouped.update({event.date: grouped.get(event.date, []) + [event]}) %}{% endif %}
+  {% endfor %}
+  <div class="calendar-grid">
+    {% for day, items in grouped.items()|sort %}
+      <div class="calendar-day">
+        <div class="calendar-day-head">
+          <strong>{{ day }}</strong>
+          <span class="badge accent">{{ items|length }} task{% if items|length != 1 %}s{% endif %}</span>
+        </div>
+        <div class="calendar-list">
+          {% for item in items %}
+            <div class="calendar-item">
+              <span class="badge {{ item.priority }}">{{ item.priority }}</span>
+              <strong>{{ item.title }}</strong> {% if item.completed %}✅{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <p class="muted">No due dates yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

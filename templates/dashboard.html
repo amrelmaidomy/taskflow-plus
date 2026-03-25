@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="hero">
+  <div class="hero-card">
+    <div class="badge accent">Organize • Focus • Finish</div>
+    <h1 class="hero-title">Turn your backlog into a clean, motivating dashboard.</h1>
+    <p class="hero-subtitle">Track study plans, work tasks, deadlines, subtasks, reminders, and attachments in one polished space. The design is now more premium, calm, and productivity-focused.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#add-task">+ Add a new task</a>
+      <a class="btn btn-soft" href="{{ url_for('calendar_view') }}">Open calendar</a>
+    </div>
+  </div>
+
+  <div class="hero-card">
+    <div class="section-title">Performance Snapshot</div>
+    <div class="section-subtitle">A quick view of your momentum today.</div>
+    <div class="stats-grid" style="margin-top:16px;">
+      <div class="stat-card">
+        <div class="stat-label">Total Tasks</div>
+        <div class="stat-value">{{ stats.total }}</div>
+        <div class="stat-delta">Everything on your radar</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value">{{ stats.completed }}</div>
+        <div class="stat-delta">Wins that already count</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Progress</div>
+        <div class="stat-value">{{ stats.progress }}%</div>
+        <div class="stat-delta">Overall completion rate</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="content-grid">
+  <div class="stack">
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <h2 class="section-title">Your Task Board</h2>
+          <div class="section-subtitle">Filter, search, complete, edit, and export tasks from one place.</div>
+        </div>
+        <div class="toolbar-actions">
+          <a class="btn btn-soft" href="{{ url_for('export_json') }}">Export JSON</a>
+          <a class="btn btn-soft" href="{{ url_for('export_csv') }}">Export CSV</a>
+        </div>
+      </div>
+
+      <form method="GET">
+        <div class="filters-grid">
+          <div>
+            <label>Search</label>
+            <input type="text" name="q" placeholder="Search by title, notes, category..." value="{{ request.args.get('q', '') }}">
+          </div>
+          <div>
+            <label>Status</label>
+            <select name="status">
+              <option value="all">All</option>
+              <option value="open" {% if request.args.get('status') == 'open' %}selected{% endif %}>Open</option>
+              <option value="completed" {% if request.args.get('status') == 'completed' %}selected{% endif %}>Completed</option>
+              <option value="today" {% if request.args.get('status') == 'today' %}selected{% endif %}>Due Today</option>
+              <option value="overdue" {% if request.args.get('status') == 'overdue' %}selected{% endif %}>Overdue</option>
+              <option value="reminders" {% if request.args.get('status') == 'reminders' %}selected{% endif %}>Reminders</option>
+            </select>
+          </div>
+          <div>
+            <label>Priority</label>
+            <select name="priority">
+              <option value="">Any Priority</option>
+              <option value="high" {% if request.args.get('priority') == 'high' %}selected{% endif %}>High</option>
+              <option value="medium" {% if request.args.get('priority') == 'medium' %}selected{% endif %}>Medium</option>
+              <option value="low" {% if request.args.get('priority') == 'low' %}selected{% endif %}>Low</option>
+            </select>
+          </div>
+          <div>
+            <label>Category</label>
+            <select name="category">
+              <option value="">Any Category</option>
+              {% for cat in categories %}
+                <option value="{{ cat }}" {% if request.args.get('category') == cat %}selected{% endif %}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <button type="submit">Apply Filters</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="task-list" style="margin-top:18px;">
+        {% for task in tasks %}
+        <div class="task-card {% if task.completed %}done{% endif %} {% if task.is_overdue %}overdue{% endif %}">
+          <div class="task-head">
+            <div class="task-title-row">
+              <a class="task-check" href="{{ url_for('toggle_task', task_id=task.id) }}">{% if task.completed %}✓{% else %}○{% endif %}</a>
+              <div>
+                <h3 class="task-title">{{ task.title }}</h3>
+                <div class="task-meta">
+                  Category: {{ task.category }} • Due: {{ task.due_date|dt }} • Reminder: {{ task.reminder_at|dt }}
+                  {% if current_user.is_admin and request.args.get('scope') == 'all' %}
+                    • Owner: {{ task.owner.username }}
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+            <div class="actions">
+              <a class="btn btn-success" href="{{ url_for('toggle_task', task_id=task.id) }}">{% if task.completed %}Undo{% else %}Done{% endif %}</a>
+              <a class="btn btn-soft" href="{{ url_for('edit_task', task_id=task.id) }}">Edit</a>
+              <a class="btn btn-danger" href="{{ url_for('delete_task', task_id=task.id) }}" onclick="return confirm('Delete this task?')">Delete</a>
+            </div>
+          </div>
+
+          <p class="task-desc">{{ task.description or 'No description added yet.' }}</p>
+
+          <div class="badge-row">
+            <span class="badge {{ task.priority }}">{{ task.priority|title }} Priority</span>
+            <span class="badge accent">{{ task.category }}</span>
+            {% if task.is_overdue %}<span class="badge">Overdue</span>{% endif %}
+            {% for tag in task.tags %}<span class="badge teal">#{{ tag.name }}</span>{% endfor %}
+          </div>
+
+          <div class="progress-shell">
+            <div class="progress-title">
+              <span>Subtasks Progress</span>
+              <strong>{{ task.progress }}%</strong>
+            </div>
+            <div class="progress"><div style="width: {{ task.progress }}%;"></div></div>
+          </div>
+
+          {% if task.subtasks %}
+          <div class="subtasks">
+            {% for sub in task.subtasks %}
+              <div class="subtask-item">
+                <a href="{{ url_for('toggle_subtask', subtask_id=sub.id) }}">{% if sub.completed %}✅{% else %}⬜{% endif %}</a>
+                {{ sub.title }}
+              </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          {% if task.attachments %}
+          <div class="attachment-list">
+            {% for file in task.attachments %}
+              <a class="attachment-item" href="{{ url_for('download_attachment', attachment_id=file.id) }}">📎 {{ file.original_name }}</a>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        {% else %}
+          <p class="muted">No tasks found yet. Add your first task from the panel on the right.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card" id="add-task">
+      <div class="card-head">
+        <div>
+          <h3 class="section-title">Add New Task</h3>
+          <div class="section-subtitle">Capture work, study, errands, and side-projects beautifully.</div>
+        </div>
+      </div>
+      <form method="POST" action="{{ url_for('add_task') }}" enctype="multipart/form-data">
+        <label>Title</label>
+        <input type="text" name="title" required>
+
+        <label>Description</label>
+        <textarea name="description"></textarea>
+
+        <div class="filters-grid" style="grid-template-columns: 1fr 1fr;">
+          <div>
+            <label>Category</label>
+            <input type="text" name="category" placeholder="University / Work / Personal">
+          </div>
+          <div>
+            <label>Priority</label>
+            <select name="priority">
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div>
+            <label>Due Date</label>
+            <input type="date" name="due_date">
+          </div>
+          <div>
+            <label>Reminder</label>
+            <input type="datetime-local" name="reminder_at">
+          </div>
+        </div>
+
+        <label>Tags (comma separated)</label>
+        <input type="text" name="tags" placeholder="Urgent, University, Exam, DeepWork">
+
+        <label>Subtasks (one per line)</label>
+        <textarea name="subtasks" placeholder="Read lecture 1&#10;Solve MCQ&#10;Revise notes"></textarea>
+
+        <label>Attachment</label>
+        <input type="file" name="attachment">
+
+        <div style="margin-top:16px;"><button type="submit">Create Task</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3 class="section-title">Import Tasks</h3>
+          <div class="section-subtitle">Bring tasks from CSV or JSON in seconds.</div>
+        </div>
+      </div>
+      <form method="POST" action="{{ url_for('import_tasks') }}" enctype="multipart/form-data">
+        <input type="file" name="import_file" required>
+        <div style="margin-top:14px;"><button type="submit">Import File</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3 class="section-title">Reminders</h3>
+          <div class="section-subtitle">Upcoming reminders during the next 24 hours.</div>
+        </div>
+      </div>
+      <div class="calendar-list">
+        {% for task in reminders %}
+          <div class="calendar-item">⏰ <strong>{{ task.title }}</strong><br><span class="muted small">{{ task.reminder_at|dt }}</span></div>
+        {% else %}
+          <p class="muted">No upcoming reminders.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3 class="section-title">Badges & Points</h3>
+          <div class="section-subtitle">Small wins that keep you moving.</div>
+        </div>
+      </div>
+      <div class="kpi-box">
+        <div class="muted">Current Points</div>
+        <div class="kpi-value">{{ current_user.points }}</div>
+      </div>
+      <div class="badge-row" style="margin-top:14px;">
+        {% for badge in badges %}
+          <span class="badge accent">🏆 {{ badge }}</span>
+        {% else %}
+          <p class="muted">Complete tasks to unlock badges.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3 class="section-title">Popular Tags</h3>
+          <div class="section-subtitle">One-click tag filtering.</div>
+        </div>
+      </div>
+      <div class="badge-row">
+        {% for tag in tags %}
+          <a class="badge teal" href="{{ url_for('dashboard', tag=tag.name) }}">#{{ tag.name }}</a>
+        {% else %}
+          <p class="muted">No tags yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">TaskFlow Plus • polished productivity workspace</div>
+{% endblock %}

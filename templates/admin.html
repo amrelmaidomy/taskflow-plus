@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="hero-card" style="margin-bottom:18px;">
+  <div class="badge accent">Admin Control</div>
+  <h1 class="hero-title" style="font-size:2.2rem;">Monitor users and recent work from one premium control panel.</h1>
+  <p class="hero-subtitle">Quick visibility into user accounts, roles, points, and recently created tasks.</p>
+</div>
+
+<div class="content-grid">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="section-title">Users</h2>
+        <div class="section-subtitle">Account overview and role snapshot.</div>
+      </div>
+    </div>
+    <div class="table-grid">
+      {% for user in users %}
+        <div class="user-row">
+          <div>
+            <strong>{{ user.username }}</strong>
+            <div class="muted small">{{ user.email }}</div>
+          </div>
+          <div class="right">
+            <div class="badge accent">{{ user.role|title }}</div>
+            <div class="small muted" style="margin-top:6px;">{{ user.points }} points</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="section-title">Recent Tasks</h2>
+        <div class="section-subtitle">Latest items created across the workspace.</div>
+      </div>
+    </div>
+    <div class="table-grid">
+      {% for task in tasks %}
+        <div class="user-row">
+          <div>
+            <strong>{{ task.title }}</strong>
+            <div class="muted small">Owner: {{ task.owner.username }}</div>
+          </div>
+          <div class="small muted">{{ task.created_at|dt }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-shell">
+  <div class="hero-card auth-card">
+    <div class="auth-side">
+      <div class="badge">Create your workspace</div>
+      <h1 class="hero-title" style="margin-top:14px;">Build a focused system for everything you need to finish.</h1>
+      <p class="hero-subtitle" style="color: rgba(255,255,255,.82);">Create an account and start tracking lectures, assignments, projects, reminders, and personal goals in one place.</p>
+      <div class="auth-list">
+        <div class="auth-list-item">✓ Clean modern dashboard</div>
+        <div class="auth-list-item">✓ Beautiful cards and responsive layout</div>
+        <div class="auth-list-item">✓ Easy filtering, subtasks, and export</div>
+      </div>
+    </div>
+    <div class="auth-content">
+      <h2 class="section-title" style="font-size:1.6rem;">Create account</h2>
+      <p class="section-subtitle">Get started in less than a minute.</p>
+      <form method="POST" style="margin-top:18px; display:grid; gap:12px;">
+        <div>
+          <label>Username</label>
+          <input type="text" name="username" required>
+        </div>
+        <div>
+          <label>Email</label>
+          <input type="email" name="email" required>
+        </div>
+        <div>
+          <label>Password</label>
+          <input type="password" name="password" required>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+          <button type="submit">Register</button>
+          <a class="btn btn-soft" href="{{ url_for('login') }}">Back to login</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

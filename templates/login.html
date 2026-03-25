@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-shell">
+  <div class="hero-card auth-card">
+    <div class="auth-side">
+      <div class="badge">Premium UI</div>
+      <h1 class="hero-title" style="margin-top:14px;">Welcome back to your cleanest workflow.</h1>
+      <p class="hero-subtitle" style="color: rgba(255,255,255,.82);">Manage study plans, deadlines, tasks, and progress from one calm dashboard built to keep you focused.</p>
+      <div class="auth-list">
+        <div class="auth-list-item">✓ Smart task organization</div>
+        <div class="auth-list-item">✓ Calendar + reminders</div>
+        <div class="auth-list-item">✓ Points, badges, and clean analytics</div>
+      </div>
+    </div>
+    <div class="auth-content">
+      <h2 class="section-title" style="font-size:1.6rem;">Login</h2>
+      <p class="section-subtitle">Use your account to access your personal dashboard.</p>
+      <form method="POST" style="margin-top:18px; display:grid; gap:12px;">
+        <div>
+          <label>Email</label>
+          <input type="email" name="email" required>
+        </div>
+        <div>
+          <label>Password</label>
+          <input type="password" name="password" required>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+          <button type="submit">Login</button>
+          <a class="btn btn-soft" href="{{ url_for('register') }}">Create account</a>
+        </div>
+      </form>
+      <div class="card" style="margin-top:20px; padding:16px;">
+        <div class="small muted">Default admin</div>
+        <strong>admin@example.com</strong><br>
+        <strong>admin123</strong>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
